@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light">
+<title>钢材库存与基差周报 · Dashboard Graph 本地投研工作台</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172f35;--muted:#52686b;--mint:#e7f3ef;--pine:#006954;--copper:#b34a26;--rule:#d9e2df;--paper:#fff;--bg:#f3f5f3}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+main,header,footer{max-width:1380px;margin:auto;padding-inline:clamp(16px,4vw,58px)}
+header,.row,.brand,.actions,.tabs,.key,.kpi,.legend,.jumplinks{display:flex;align-items:center}
+header,.row{justify-content:space-between;gap:16px}header{min-height:76px}
+.brand{gap:10px;font-size:19px;letter-spacing:-.5px;white-space:nowrap}
+.brand svg{flex-shrink:0}.brand span{font-size:14px;letter-spacing:.06em;border-left:1px solid #c3d0cd;padding-left:14px;margin-left:5px;color:var(--muted)}
+.status,.chip{font-weight:600;font-size:12px;letter-spacing:.04em;white-space:nowrap}
+.status{border:1px solid #b5cbc4;border-radius:40px;color:#285f53;padding:4px 11px}
+.status:before{content:"";display:inline-block;margin:0 7px 2px 0;width:6px;height:6px;border-radius:100%;background:#278269}
+.hero{padding:27px 0 23px;border-top:1px solid #cddad6;align-items:flex-end;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,3.4vw,43px);line-height:1.3;letter-spacing:-.045em;margin:4px 0 9px;font-weight:740}h2{font-size:17px;line-height:1.45}h3{font-size:15px}
+.eyebrow{font-size:12px;font-weight:650;letter-spacing:.08em;color:var(--pine)}
+.sub{color:var(--muted);font-size:14px}
+button{font:inherit;cursor:pointer;color:inherit;line-height:1.4;background:none;border:0;font-weight:600;-webkit-tap-highlight-color:transparent}
+button:focus-visible,article:focus-visible{outline:3px solid #cf7b38;outline-offset:3px}
+.tabs{padding:4px;border-radius:10px;border:1px solid #cfdbd8;background:#e6ece9}
+.tabs button{min-height:43px;padding:8px 19px;border-radius:7px;color:var(--muted);font-size:14px;transition:background .15s}
+.tabs button[aria-pressed=true]{color:white;background:var(--pine);box-shadow:0 2px 4px #062f2c14}
+.tabs button:not([aria-pressed=true]):hover{background:white}
+.summary{background:#153d3c;color:#f8fcfa;padding:18px 23px;border-radius:12px;margin-bottom:16px;display:flex;align-items:center;gap:22px}
+.summary strong{font-size:14px;letter-spacing:.04em;color:#bce2d3;border-right:1px solid #56807b;padding-right:22px;white-space:nowrap}
+.summary p{font-size:16px;font-weight:550}
+.layout{display:grid;grid-template-columns:minmax(300px,.9fr) repeat(2,minmax(0,1fr));gap:14px}
+article,.notes{padding:21px 20px 16px;background:var(--paper);border:1px solid var(--rule);border-radius:12px;min-width:0;scroll-margin-block:24px}
+article{display:flex;flex-direction:column}
+.number{font:600 11px/1.5 ui-monospace,monospace;color:#758a89;letter-spacing:.1em}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;margin:10px 0 13px;white-space:nowrap}
+th,td{padding:8px 5px;border-bottom:1px solid #e7ecea;font-weight:500}th{color:var(--muted);font-size:13px}
+th:first-child,td:first-child{text-align:left}tbody tr{cursor:pointer}tbody tr:hover{background:#f2f5f4}
+tbody tr.selected{color:var(--pine);background:#e5f3ef}tbody tr.selected td{font-weight:700}
+td button{font-size:13px;padding:1px 0;border-bottom:1px dotted currentColor}
+.formula{font-size:13px;font-weight:600;color:var(--ink);padding:10px 12px;background:#eef3f1;border-radius:7px;margin-top:auto}
+.formula span{color:var(--pine);margin-right:9px}
+.explain{font-size:12px;color:var(--muted);margin-top:8px}
+.kpi{gap:5px;align-items:baseline;flex-wrap:wrap;margin:12px 0 1px}
+.kpi b{font-size:31px;line-height:1.2;letter-spacing:-.03em}
+.kpi small{font-size:12px;color:var(--muted)}
+.kpi span{font-size:12px;color:var(--pine);margin-left:auto;font-weight:600}
+#basis .kpi span{color:var(--copper)}
+.legend{min-height:25px;gap:16px;color:var(--muted);font-size:12px}
+.key{gap:6px}.key i{width:16px;height:3px;display:inline-block;background:var(--pine)}
+#basis .key i{background:var(--copper)}
+.key.compare i,#basis .key.compare i{background:none;border-top:2px dashed #889caa}
+.chart{flex:1;display:flex;align-items:center;min-height:168px}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart text{fill:#597175;font:12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+.readout{font-size:13px;padding-top:11px;margin-top:5px;border-top:1px solid var(--rule);line-height:1.6}
+.readout b{color:var(--pine)}#basis .readout b{color:var(--copper)}
+.notes{margin:14px 0;display:grid;grid-template-columns:1.16fr 1fr;gap:22px;padding:21px 24px}
+.notes p{font-size:14px;line-height:1.75;margin:7px 0;color:#364e53}
+.check{padding-left:24px;border-left:1px solid var(--rule)}
+.jumplinks{gap:8px;flex-wrap:wrap;margin-top:10px}
+.jumplinks button{padding:6px 12px;color:var(--pine);font-size:13px;border:1px solid #bed8cd;border-radius:6px;background:#f8faf9}
+.jumplinks button:hover{background:#dfefe9}
+.cta{padding:17px 23px;background:#e2eee8;display:flex;justify-content:space-between;align-items:center;gap:16px;border-radius:12px}
+.cta strong{font-size:17px;color:#10493f}.cta p{font-size:14px}.cta b{color:#005c4b}
+footer{color:var(--muted);font-size:12px;padding-block:14px 25px}
+@media(max-width:1050px){.layout{grid-template-columns:repeat(2,minmax(0,1fr))}.source{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.2fr;align-items:center;column-gap:26px}.source table{grid-column:2;grid-row:1/5;margin:0}.source .row,.source .explain,.source .formula{grid-column:1}.source .formula{margin:0}.summary{margin-bottom:12px}.hero{padding:21px 0}th,td{padding:6px 8px}}
+@media(max-width:690px){header{min-height:62px;gap:5px}.brand{font-size:16px;gap:6px}.brand span{display:none}.brand svg{width:27px}.status{font-size:11px;letter-spacing:0;padding:4px 8px}.hero{gap:14px}.tabs{width:100%}.tabs button{flex:1;padding-inline:8px}.layout,.notes{display:flex;flex-direction:column;gap:12px}.source{display:flex;align-items:stretch}.summary,.cta{display:block;padding:15px 17px}.summary strong{display:block;border:none;font-size:12px;margin-bottom:3px}.summary p{font-size:15px}.cta p{margin-top:5px}.notes{padding:17px}.check{border:0;border-top:1px solid var(--rule);padding:13px 0 0}article{padding:17px 16px}.source table{margin:8px 0 12px}th,td{padding:6px 5px}.notes{margin:12px 0}.kpi b{font-size:29px}.chart{min-height:auto;margin-block:6px}.chart svg{max-height:255px}.formula{padding:9px 10px}.sub{font-size:13px}.readout{padding-top:8px}td button{min-height:28px}.jumplinks button{min-height:38px}}
+@media(max-width:365px){.status span{display:none}.source table{font-size:13px}.source th,.source td{padding-inline:3px}} @media(prefers-reduced-motion:no-preference){article.flash{animation:focus 1.35s ease-out}@keyframes focus{0%{box-shadow:0 0 0 3px #3d9b83}100%{box-shadow:0 0 0 3px transparent}}}
+details{margin:0 0 16px;border-radius:11px;background:white;border:1px solid var(--rule);padding:11px 18px}
+summary{cursor:pointer;font-weight:650;color:var(--pine);font-size:14px}
+details p{margin:9px 0;font-size:14px}textarea{display:block;font:14px/1.55 ui-monospace,monospace;width:100%;max-width:500px;padding:10px;border-radius:8px;border:1px solid var(--rule);tab-size:9}
+#local-tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:12px}
+#local-tools button,.cta a{border:1px solid #a5ccc0;color:var(--pine);background:white;border-radius:7px;padding:7px 13px;text-decoration:none;font-size:14px}
+#local-tools #apply{color:white;background:var(--pine)}#result{font-size:14px}
+.cta a{display:inline-block;margin-top:7px}.cta a:hover{background:var(--mint)}
+#datawrap{overflow-x:auto}#datawrap table{font-size:clamp(12px,1vw,14px)}
+.content-note{font-size:12px;color:var(--muted)}
+textarea,details,#local-tools{min-width:0}
+.cta a{flex-shrink:0} .cta strong{min-width:165px}
+@media(min-width:691px) and (max-width:1050px){#datawrap{grid-column:2;grid-row:1/5} .source{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
+@media(max-width:365px){.status{font-size:10px;padding:4px 5px}.brand{font-size:14px}.brand svg{width:22px}header{flex-wrap:wrap}.tabs button{padding:6px 8px}.tabs{justify-content:space-between}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#006954"/><path d="M7 24V13m6 11V8m6 16v-7m6 7V10" stroke="#ecfcf5" stroke-width="2.5"/><path d="m6 17 7-5 6 6 7-7" fill="none" stroke="#a6ddd0" stroke-width="2"/></svg><b>Dashboard Graph</b><span>本地投研工作台</span></div>
+<div class="status">模拟数据<span> · 可离线体验</span></div>
+</header>
+<main>
+<section class="row hero">
+<div><div class="eyebrow">钢材研究　/　螺纹钢周报</div>
+<h1>换一周数据，复核上周判断</h1>
+<p class="sub">切换下方两份模拟周表，看同一套公式和图库如何更新。点表格中的日期，可对照两张图。</p></div>
+<div class="tabs" role="group" aria-label="选择模拟周表"><button id="first" aria-pressed="true">第一周原表</button><button id="second" aria-pressed="false">换入第二周 →</button></div>
+</section>
+<details id="try"><summary>用自己的数字试算 · 从 Excel 粘贴 10 行 × 3 列</summary>
+<p id="hint">按两周的周一至周五排列，前三列依次为库存（万吨）、现货价、期货价（元/吨），不含表头。请只用可公开或脱敏的数字，选中下面的样例再粘贴。计算在此页完成，刷新后清空。</p>
+<textarea id="paste" rows="10" spellcheck="false" autocomplete="off" aria-label="两周库存、现货价、期货价" aria-describedby="hint" maxlength="1500"></textarea>
+<div id="local-tools"><button id="apply">更新两张图</button><button id="reset-data">恢复模拟数据</button><span id="result" role="status"></span></div></details>
+<div class="summary" role="status" aria-live="polite"><strong id="period"></strong><p id="headline"></p></div>
+<div class="layout">
+<article class="source">
+<div class="row"><h2 id="table-title">模拟周表</h2><span class="number">01 / 原始数据</span></div>
+<div id="datawrap"><table aria-labelledby="table-title"><thead><tr><th>日期</th><th>库存</th><th>现货</th><th>期货</th><th>基差</th></tr></thead><tbody id="data"></tbody></table></div>
+<div class="formula"><span>自定义指标</span>基差 = 现货价 − 期货价</div>
+<p class="explain">库存单位为万吨，价格和基差单位为元/吨。比较前请确认两周现货口径与期货合约一致。</p>
+</article>
+<article id="stock" tabindex="-1">
+<div class="row"><h2>螺纹钢社会库存</h2><span class="number">02 / 库存</span></div>
+<div class="kpi"><b></b><small>万吨</small><span></span></div>
+<div class="legend"></div><div class="chart"></div><div class="readout"></div>
+</article>
+<article id="basis" tabindex="-1">
+<div class="row"><h2>螺纹钢基差</h2><span class="number">03 / 价差</span></div>
+<div class="kpi"><b></b><small>元/吨</small><span></span></div>
+<div class="legend"></div><div class="chart"></div><div class="readout"></div>
+</article>
+</div>
+<section class="notes">
+<div><h2><span id="label-note">第一周研究笔记</span> <span class="number">　周五留档</span></h2>
+<p id="note">周一到周五，库存减少 12 万吨，基差从 40 扩至 80 元/吨。下周若库存继续下降，基差还会扩大吗？</p>
+<div class="jumplinks"><button data-target="stock">↗ 核对库存图</button><button data-target="basis">↗ 核对基差图</button></div></div>
+<div class="check"><h2 id="review-title"></h2><p id="review"></p></div>
+</section>
+<section class="cta"><strong>你每周还要手动改哪张图？</strong><p>Dashboard Graph 本地工作台支持 Excel 导入、保存指标公式与研究图库、关联研究笔记。想进一步了解，可以在原渠道回复「库存」或「基差」，也可以在下方交流。请勿披露底稿或联系方式。</p><a href="https://github.com/jeffliu05042/research-chart-lab/issues/1" target="_blank" rel="noopener noreferrer">在 GitHub 留言或约演示 ↗</a></section>
+</main>
+<footer>Dashboard Graph 本地投研工作台 · 本页是独立的周表练习工具，默认行情、数据和笔记均为虚构。仅展示部分流程，不提供实盘行情或投资建议。无须登录，表内计算不上传数据。GitHub 留言公开可见。</footer>
+<script>
+'use strict';
+let weeks=[
+ [[422,3410,3370],[420,3420,3365],[416,3415,3355],[413,3430,3360],[410,3440,3360]],
+ [[409,3440,3365],[405,3435,3380],[403,3445,3385],[400,3425,3390],[398,3420,3395]]
+].map(w=>w.map(([stock,spot,futures])=>({stock,spot,futures,basis:spot-futures})));
+let week=0,day=4;
+const dates=['周一','周二','周三','周四','周五'];
+const $=id=>document.getElementById(id);
+const samples=weeks;
+const sampleNote=$('note').textContent;
+const number=n=>n.toLocaleString('zh-CN',{maximumFractionDigits:2});
+const diff=n=>n>0?'增加 '+number(n):n<0?'减少 '+number(Math.abs(n)):'不变';
+const signed=n=>n>0?'+'+number(n):n<0?'−'+number(Math.abs(n)):'0';
+const round=n=>Math.round(n*100)/100;
+function ticksOf(key){
+ const v=weeks.flat().map(r=>r[key]),lo=Math.min(...v),hi=Math.max(...v);
+ const step=Math.max(0.01,Math.ceil((hi-lo)*0.32*100)/100);
+ return Array.from({length:5},(_,i)=>round((lo+hi)/2+(i-2)*step));
+}
+function pasteExample(){
+ $('paste').value=samples.flat().map(r=>[r.stock,r.spot,r.futures].join('\t')).join('\n');
+}
+pasteExample();
+$('apply').onclick=()=>{
+ const lines=$('paste').value.trim().split(/\r?\n/);
+ const message=$('result');message.textContent='';
+ if(lines.length!==10){message.textContent='需要恰好 10 行数据，请去掉表头和空行。';return;}
+ const values=[];
+ for(let i=0;i<10;i++){
+  const parts=lines[i].trim().split(/\t|[，, ]+/);
+  if(parts.length!==3 || parts.some(v=>!/^\d{1,5}(?:\.\d{1,2})?$/.test(v.trim()))){message.textContent='第 '+(i+1)+' 行需要 3 个非负数，最多 5 位整数、2 位小数，不含千分位。';return;}
+  const [stock,spot,futures]=parts.map(Number);
+  values.push({stock,spot,futures,basis:round(spot-futures)});
+ }
+ weeks=[values.slice(0,5),values.slice(5)];
+ message.textContent='已在本页计算，向下查看两周对比。';
+ render(1);
+};
+$('reset-data').onclick=()=>{weeks=samples;pasteExample();$('result').textContent='已恢复默认样例。';render(0)};
+
+const name=w=>w?'第二周':'第一周';
+function draw(kind){
+ const inv=kind==='stock', panel=$(kind), values=weeks[week], prev=weeks[0], row=values[day];
+ const color=inv?'#006954':'#b34a26', unit=inv?'万吨':'元/吨', ticks=weeks!==samples?ticksOf(kind):inv?[390,400,410,420,430]:[0,25,50,75,100];
+ const left=weeks===samples?35:76, x=i=>left+i*(299-left)/4,y=n=>158-(n-ticks[0])*140/(ticks[4]-ticks[0]);
+ const points=a=>a.map((r,i)=>x(i)+','+y(r[kind])).join(' ');
+ const end=values[4][kind], delta=end-(week?prev[4]:values[0])[kind];
+ panel.querySelector('.kpi b').textContent=number(end);
+ panel.querySelector('.kpi span').textContent=(week?'较上周五 ':'较周一 ')+signed(round(delta));
+ panel.querySelector('.legend').innerHTML='<span class="key"><i></i>'+name(week)+' · 每日值</span>'+(week?'<span class="key compare"><i></i>第一周</span>':'');
+ let svg='<svg viewBox="0 0 320 192" role="img" aria-label="'+name(week)+(inv?'库存':'基差')+'从周一到周五分别为'+values.map(r=>r[kind]).join('、')+unit+'">';
+ svg+='<defs><linearGradient id="wash-'+kind+'" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+color+'" stop-opacity=".15"/><stop offset="1" stop-color="'+color+'" stop-opacity=".012"/></linearGradient></defs>';
+ ticks.forEach(t=>svg+='<path d="M'+left+' '+y(t)+'H299" stroke="#d8e3e1" stroke-dasharray="3 3"/><text x="'+(left-9)+'" y="'+(y(t)+4)+'" text-anchor="end">'+t+'</text>');
+ svg+='<polygon points="'+left+',158 '+points(values)+' 299,158" fill="url(#wash-'+kind+')"/>';
+ if(week)svg+='<polyline fill="none" points="'+points(prev)+'" stroke="#8399a7" stroke-width="2" stroke-dasharray="5 4"/>';
+ svg+='<path d="M'+x(day)+' 18V158" stroke="'+color+'" opacity=".35" stroke-dasharray="3 3"/><polyline fill="none" points="'+points(values)+'" stroke="'+color+'" stroke-width="2.8" stroke-linejoin="round"/>';
+ values.forEach((r,i)=>{
+   const selected=day===i;
+   svg+='<circle cx="'+x(i)+'" cy="'+y(r[kind])+'" r="'+(selected?5:3.2)+'" fill="'+(selected?color:'#fff')+'" stroke="'+color+'" stroke-width="2"/><text x="'+x(i)+'" y="181" text-anchor="middle" style="'+(selected?'font-weight:700;fill:'+color:'')+'">'+dates[i]+'</text>';
+   svg+='<rect x="'+(x(i)-19)+'" y="5" width="38" height="183" fill="transparent" data-day="'+i+'" style="cursor:pointer"><title>'+dates[i]+' '+r[kind]+' '+unit+'</title></rect>';
+ });
+ panel.querySelector('.chart').innerHTML=svg+'</svg>';
+ panel.querySelector('.readout').innerHTML='<b>'+dates[day]+'</b>　'+(inv?'库存 '+row.stock+' 万吨'+(week?'，上周同日 '+prev[day].stock+' 万吨':'，较周一'+diff(round(row.stock-values[0].stock))+(row.stock===values[0].stock?'':' 万吨')):number(row.spot)+' − '+number(row.futures)+' = <b>'+row.basis+'</b> 元/吨');
+}
+function pick(i){
+ day=i;
+ [...$('data').rows].forEach((row,j)=>{row.classList.toggle('selected',j===i);row.querySelector('button').setAttribute('aria-pressed',String(j===i))});
+ draw('stock');draw('basis');
+}
+function render(w){
+ week=w;
+ $('first').setAttribute('aria-pressed',String(!w));$('second').setAttribute('aria-pressed',String(!!w));
+ $('first').textContent=w?'← 看第一周':'第一周原表';$('second').textContent=w?'第二周新表':'换入第二周 →';
+ $('period').textContent=name(w)+' · 周五';
+ $('headline').textContent=w?'库存比上周五再降 12 万吨，基差却收窄 55 元/吨。':'本周库存下降，基差走阔。换入第二周，看看这一关系能否延续。';
+ $('table-title').textContent=name(w)+'模拟周表';
+ $('data').innerHTML=weeks[w].map((r,i)=>'<tr data-day="'+i+'"><td><button aria-label="核对'+dates[i]+'两张图">'+dates[i]+'</button></td><td>'+r.stock+'</td><td>'+number(r.spot)+'</td><td>'+number(r.futures)+'</td><td>'+r.basis+'</td></tr>').join('');
+ $('review-title').textContent=w?'第二周复核 · 基差反向变化':'待复核 · 下周观察什么？';
+ $('review').textContent=w?'与上周五相比，现货下跌 20 元/吨，期货上涨 35 元/吨。两者相减，基差从 80 降到 25 元/吨。库存仍在下降，基差没有继续扩大。':'先看库存是否仍在下降，再拆开现货与期货的变化。切换到第二周后，虚线保留第一周走势，第一周的原笔记保持不变。';
+ const own=weeks!==samples;
+ document.querySelector('.status').textContent=own?'本页试算 · 数据未上传':'模拟数据 · 可离线体验';
+ $('label-note').textContent=own?'第一周数据小结':'第一周研究笔记';
+ $('note').textContent=sampleNote;
+ if(own){
+  $('table-title').textContent=name(w)+'试算周表';
+  const a=weeks[0][0],b=weeks[0][4],c=weeks[1][4],current=w?c:b,prior=w?b:a;
+  const change=(key,unit)=>{const d=round(current[key]-prior[key]);return diff(d)+(d?' '+unit:'')};
+  $('headline').textContent=(w?'较上周五，':'较周一，')+'库存'+change('stock','万吨')+'，基差'+change('basis','元/吨')+'。';
+  $('note').textContent='周一到周五，库存从 '+number(a.stock)+' 到 '+number(b.stock)+' 万吨，基差从 '+number(a.basis)+' 到 '+number(b.basis)+' 元/吨。';
+  $('review-title').textContent=name(w)+' · 复核现货与期货';
+  $('review').textContent=(w?'与上周五相比':'与周一相比')+'，现货'+change('spot','元/吨')+'，期货'+change('futures','元/吨')+'。周五基差为 '+number(current.spot)+' − '+number(current.futures)+' = '+number(current.basis)+' 元/吨。';
+ }
+ pick(4);
+}
+$('first').onclick=()=>render(0);$('second').onclick=()=>render(1);
+document.addEventListener('click',e=>{
+ const target=e.target.closest('[data-target]'), item=e.target.closest('[data-day]');
+ if(item)pick(Number(item.dataset.day));
+ if(target){
+   const card=$(target.dataset.target);card.focus({preventScroll:true});card.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+   card.classList.remove('flash');void card.offsetWidth;card.classList.add('flash');
+ }
+});
+render(0);
+</script>
+</body>
+</html>
