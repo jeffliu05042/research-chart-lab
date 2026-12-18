@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src https://huatudlc.online/chart-lab/v1/event; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light">
 <title>钢材库存与基差周报 · Dashboard Graph 本地投研工作台</title>
 <style>
@@ -66,6 +66,7 @@ td button{font-size:13px;padding:1px 0;border-bottom:1px dotted currentColor}
 .cta{padding:17px 23px;background:#e2eee8;display:flex;justify-content:space-between;align-items:center;gap:16px;border-radius:12px}
 .cta strong{font-size:17px;color:#10493f}.cta p{font-size:14px}.cta b{color:#005c4b}
 footer{color:var(--muted);font-size:12px;padding-block:14px 25px}
+#privacy{margin-top:6px}#privacy button{padding:3px 0 3px 8px;color:var(--pine);text-decoration:underline}
 @media(max-width:1050px){.layout{grid-template-columns:repeat(2,minmax(0,1fr))}.source{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.2fr;align-items:center;column-gap:26px}.source table{grid-column:2;grid-row:1/5;margin:0}.source .row,.source .explain,.source .formula{grid-column:1}.source .formula{margin:0}.summary{margin-bottom:12px}.hero{padding:21px 0}th,td{padding:6px 8px}}
 @media(max-width:690px){header{min-height:62px;gap:5px}.brand{font-size:16px;gap:6px}.brand span{display:none}.brand svg{width:27px}.status{font-size:11px;letter-spacing:0;padding:4px 8px}.hero{gap:14px}.tabs{width:100%}.tabs button{flex:1;padding-inline:8px}.layout,.notes{display:flex;flex-direction:column;gap:12px}.source{display:flex;align-items:stretch}.summary,.cta{display:block;padding:15px 17px}.summary strong{display:block;border:none;font-size:12px;margin-bottom:3px}.summary p{font-size:15px}.cta p{margin-top:5px}.notes{padding:17px}.check{border:0;border-top:1px solid var(--rule);padding:13px 0 0}article{padding:17px 16px}.source table{margin:8px 0 12px}th,td{padding:6px 5px}.notes{margin:12px 0}.kpi b{font-size:29px}.chart{min-height:auto;margin-block:6px}.chart svg{max-height:255px}.formula{padding:9px 10px}.sub{font-size:13px}.readout{padding-top:8px}td button{min-height:28px}.jumplinks button{min-height:38px}}
 @media(max-width:365px){.status span{display:none}.source table{font-size:13px}.source th,.source td{padding-inline:3px}} @media(prefers-reduced-motion:no-preference){article.flash{animation:focus 1.35s ease-out}@keyframes focus{0%{box-shadow:0 0 0 3px #3d9b83}100%{box-shadow:0 0 0 3px transparent}}}
@@ -127,7 +128,8 @@ textarea,details,#local-tools{min-width:0}
 </section>
 <section class="cta"><strong>你每周还要手动改哪张图？</strong><p>Dashboard Graph 本地工作台支持 Excel 导入、保存指标公式与研究图库、关联研究笔记。想进一步了解，可以在原渠道回复「库存」或「基差」，也可以在下方交流。请勿披露底稿或联系方式。</p><a href="https://github.com/jeffliu05042/research-chart-lab/issues/1" target="_blank" rel="noopener noreferrer">在 GitHub 留言或约演示 ↗</a></section>
 </main>
-<footer>Dashboard Graph 本地投研工作台 · 本页是独立的周表练习工具，默认行情、数据和笔记均为虚构。仅展示部分流程，不提供实盘行情或投资建议。无须登录，表内计算不上传数据。GitHub 留言公开可见。</footer>
+<footer>Dashboard Graph 本地投研工作台 · 本页是独立的周表练习工具，默认行情、数据和笔记均为虚构。仅展示部分流程，不提供实盘行情或投资建议。无须登录，表内计算不上传数据。GitHub 留言公开可见。
+<div id="privacy" hidden>线上版统计来源渠道和使用步骤，用 30 天随机标识去重，统计记录最多保留 35 天。不发送表格、原始网址或联系方式。<button type="button" id="tracking"></button></div></footer>
 <script>
 'use strict';
 let weeks=[
@@ -153,19 +155,25 @@ function pasteExample(){
 }
 pasteExample();
 $('apply').onclick=()=>{
- const lines=$('paste').value.trim().split(/\r?\n/);
+ const lines=$('paste').value.replace(/^[ \r\n]+|[ \r\n]+$/g,'').split(/\r?\n/);
  const message=$('result');message.textContent='';
  if(lines.length!==10){message.textContent='需要恰好 10 行数据，请去掉表头和空行。';return;}
  const values=[];
  for(let i=0;i<10;i++){
-  const parts=lines[i].trim().split(/\t|[，, ]+/);
+  const line=lines[i].replace(/^ +| +$/g,'');
+  const parts=line.includes('\t')?line.split('\t'):/[，,]/.test(line)?line.split(/[，,]/):line.split(/ +/);
   if(parts.length!==3 || parts.some(v=>!/^\d{1,5}(?:\.\d{1,2})?$/.test(v.trim()))){message.textContent='第 '+(i+1)+' 行需要 3 个非负数，最多 5 位整数、2 位小数，不含千分位。';return;}
   const [stock,spot,futures]=parts.map(Number);
   values.push({stock,spot,futures,basis:round(spot-futures)});
  }
- weeks=[values.slice(0,5),values.slice(5)];
+ const changed=values.some((row,i)=>{
+  const sample=samples[Math.floor(i/5)][i%5];
+  return row.stock!==sample.stock||row.spot!==sample.spot||row.futures!==sample.futures;
+ });
+ weeks=changed?[values.slice(0,5),values.slice(5)]:samples;
  message.textContent='已在本页计算，向下查看两周对比。';
  render(1);
+ track(changed?'used':'demo');
 };
 $('reset-data').onclick=()=>{weeks=samples;pasteExample();$('result').textContent='已恢复默认样例。';render(0)};
 
@@ -223,7 +231,8 @@ function render(w){
  }
  pick(4);
 }
-$('first').onclick=()=>render(0);$('second').onclick=()=>render(1);
+$('first').onclick=()=>render(0);
+$('second').onclick=()=>{render(1);if(weeks===samples)track('demo')};
 document.addEventListener('click',e=>{
  const target=e.target.closest('[data-target]'), item=e.target.closest('[data-day]');
  if(item)pick(Number(item.dataset.day));
@@ -233,6 +242,104 @@ document.addEventListener('click',e=>{
  }
 });
 render(0);
+// The calculator remains a single offline file. No external scripts see the input.
+let track=()=>{};
+const tags=['x','zhihu','xueqiu','outbring','quant','weekly','github','7hcn','sspai','jisilu','wechat','qa'];
+function channelOf(url,referrer){
+ const query=new URL(url).searchParams;
+ for(const key of ['src','utm_source']){
+  const value=(query.get(key)||'').toLowerCase();
+  if(tags.includes(value))return value;
+  if(value==='twitter')return 'x';
+ }
+ if(!referrer)return 'direct';
+ try{
+  const r=new URL(referrer);
+  if(!['http:','https:'].includes(r.protocol))return 'direct';
+  const host=r.hostname.toLowerCase();
+  if(host==='github.com'){
+   const path=r.pathname.replace(/\/$/,'').toLowerCase();
+   if(path==='/barca0412/introduction-to-quantitative-finance/issues/96')return 'quant';
+   if(path==='/ruanyf/weekly/issues/15182')return 'weekly';
+  }
+  if(r.origin===location.origin)return 'direct';
+  const sites={'x.com':'x','twitter.com':'x','t.co':'x','xueqiu.com':'xueqiu',
+   'zhihu.com':'zhihu','outbring.lol':'outbring','github.com':'github','quant.hfthnu.com':'quant',
+   '7hcn.com':'7hcn','sspai.com':'sspai','jisilu.cn':'jisilu','jisilu.com':'jisilu','mp.weixin.qq.com':'wechat'};
+  for(const [domain,tag] of Object.entries(sites)){
+   if(host===domain||host.endsWith('.'+domain))return tag;
+  }
+  return 'other';
+ }catch{return 'direct'}
+}
+function startCounters(){
+ if(location.origin!=='https://jeffliu05042.github.io'||!['/research-chart-lab/','/research-chart-lab/index.html'].includes(location.pathname))return;
+ const button=$('tracking'), key='chart-lab-v1',opt=key+'-off';
+ const privacySignal=navigator.doNotTrack==='1'||navigator.globalPrivacyControl===true;
+ let store;
+ try{store=window.localStorage;store.getItem(opt)}catch{store=window.sessionStorage}
+ $('privacy').hidden=false;
+ if(privacySignal){button.textContent='已按浏览器隐私设置关闭';button.disabled=true;return}
+ let channel=channelOf(location.href,document.referrer);
+ // Keep a known referrer on reload only. A separate direct visit gets no credit for it.
+ const sourceKey=key+'-source';
+ try{
+  if(channel==='direct'&&performance.getEntriesByType('navigation')[0]?.type==='reload'){
+   const previous=sessionStorage.getItem(sourceKey);
+   if(tags.includes(previous)||previous==='other')channel=previous;
+  }
+  if(store.getItem(opt)!=='1')sessionStorage.setItem(sourceKey,channel);
+ }catch{}
+ function identity(){
+  const raw=store.getItem(key)||'';
+  const [id,expiry]=raw.split(':');
+  if(/^[a-f0-9]{32}$/.test(id)&&Number(expiry)>Date.now())return id;
+  const next=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+  store.setItem(key,next+':'+(Date.now()+30*86400000));
+  return next;
+ }
+ function update(){button.textContent=store.getItem(opt)==='1'?'已关闭统计 · 重新开启':'关闭匿名统计'}
+ update();
+ const sent=new Set(),failed=new Map();
+ const today=()=>Math.floor((Date.now()+28800000)/86400000);
+ track=action=>{
+  try{
+   if(document.visibilityState!=='visible'||store.getItem(opt)==='1')return;
+   const id=identity(),stamp=id+':'+today()+':'+action;
+   if(sent.has(stamp))return;
+   sent.add(stamp);
+   failed.delete(action);
+   const onFailure=()=>{if(sent.delete(stamp))failed.set(action,stamp)};
+   fetch('https://huatudlc.online/chart-lab/v1/event',{
+    method:'POST',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',
+    keepalive:true,body:JSON.stringify({id,channel,action})
+   }).then(r=>{if(!r.ok)onFailure()}).catch(onFailure);
+  }catch{} // Blocked storage, network or analytics must never interrupt local work.
+ };
+ button.onclick=()=>{
+  try{
+   if(store.getItem(opt)==='1'){store.removeItem(opt);track('visit')}
+   else{store.setItem(opt,'1');store.removeItem(key);sent.clear();failed.clear();sessionStorage.removeItem(sourceKey)}
+   update();
+  }catch{track=()=>{};button.textContent='此页已停用统计'}
+ };
+ $('try').addEventListener('toggle',()=>{if($('try').open)track('opened')});
+ document.querySelector('.cta a').addEventListener('click',()=>track('cta'));
+ function resume(){
+  try{
+   if(document.visibilityState!=='visible'||store.getItem(opt)==='1')return;
+   track('visit');
+   for(const [action,stamp] of [...failed]){
+    if(stamp===identity()+':'+today()+':'+action)track(action);
+    else failed.delete(action);
+   }
+  }catch{}
+ }
+ document.addEventListener('visibilitychange',resume);
+ window.addEventListener('online',resume);
+ track('visit');
+}
+try{startCounters()}catch{track=()=>{}}
 </script>
 </body>
 </html>
