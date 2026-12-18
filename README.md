@@ -1,6 +1,6 @@
 # 库存和基差一定同向吗？
 
-[打开周表试算器](https://jeffliu05042.github.io/research-chart-lab/) · [下载单文件 HTML](https://raw.githubusercontent.com/jeffliu05042/research-chart-lab/main/index.html) · [交流实际做图流程](https://github.com/jeffliu05042/research-chart-lab/issues/1)
+[打开周表试算器](https://jeffliu05042.github.io/research-chart-lab/?src=github) · [下载单文件 HTML](https://raw.githubusercontent.com/jeffliu05042/research-chart-lab/main/index.html) · [交流实际做图流程](https://github.com/jeffliu05042/research-chart-lab/issues/1)
 
 这是 Dashboard Graph 本地投研工作台的一个独立、免费练习工具。适合拿 Excel 跟踪库存和期现价格、每周要重画同一套图的人。浏览器打开即可，也可以把 `index.html` 保存到电脑，断网使用。
 
@@ -20,6 +20,12 @@
 
 ## 关于这个练习
 
-页面使用虚构行情，只演示两周表格对比，不提供行情、交易信号或投资建议。完整的 Dashboard Graph 工作台另支持 Excel 数据导入、指标配方、保存图库及关联研究笔记。本仓库仅包含独立练习页，使用它无需工作台账号。
+页面使用虚构行情，只演示两周表格对比，不提供行情、交易信号或投资建议。完整的 Dashboard Graph 工作台另支持 Excel 数据导入、指标配方、保存图库及关联研究笔记。本仓库包含独立练习页和可选的匿名统计程序，使用它无需工作台账号。
 
 如果你要维护同类周报，可以在[这里](https://github.com/jeffliu05042/research-chart-lab/issues/1)留下一项最费时的步骤，或说明想看哪种本地演示。
+
+## 隐私与使用统计
+
+下载的单文件离线使用时不会发送统计请求。线上版只向统计服务发送随机标识、渠道代号和操作类型，不发送表格、输入值或来源网址。可以用页脚开关关闭，也尊重浏览器的 Do Not Track 和 Global Privacy Control 隐私设置。随机标识 30 天后更换，统计记录最多保留 35 天。
+
+只有改动过数字且两张图都成功更新，才算一次有效试算。切换样例、原样提交和打开输入区单独统计。详见[统计口径和验证方法](_metrics/README.md)。

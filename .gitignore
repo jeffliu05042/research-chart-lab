@@ -1,0 +1,8 @@
+__pycache__/
+*.sqlite*
+*.db*
+*.json
+*.local
+*日报*.html
+*预览*.html
+node_modules/

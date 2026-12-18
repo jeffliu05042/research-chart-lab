@@ -1,0 +1,24 @@
+[Unit]
+Description=Research Chart Lab usage counter
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=chart-lab-metrics
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/python3 -B /opt/chart-lab-metrics/collector.py serve --db /var/lib/chart-lab-metrics/usage.sqlite3 --port 18649
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+RestrictAddressFamilies=AF_INET AF_UNIX
+MemoryMax=96M
+TasksMax=8
+
+[Install]
+WantedBy=multi-user.target
