@@ -1,10 +1,31 @@
-# 库存和基差一定同向吗？
+# Dashboard Graph · Excel 研究图表与 AI 画图
 
-[打开周表试算器](https://jeffliu05042.github.io/research-chart-lab/?src=github) · [下载单文件 HTML](https://raw.githubusercontent.com/jeffliu05042/research-chart-lab/main/index.html) · [交流实际做图流程](https://github.com/jeffliu05042/research-chart-lab/issues/1)
+[看 AI 画图案例](https://jeffliu05042.github.io/research-chart-lab/?src=github#ai) · [试算两周库存和基差](https://jeffliu05042.github.io/research-chart-lab/?src=github) · [免费本地 MCP](local-starter/README.md) · [完整 MCP 接入](MCP.md)
+
+**每次更新 Excel，你都要重新画哪张图？** [留两个列名和想看的图](https://github.com/jeffliu05042/research-chart-lab/issues/1)，比如“产量、销量，按春节对齐最近三年”。我用模拟数演示，不需要你的文件。
+
+## 库存只多了 17 万吨，同比怎么从 0.9% 升到 12%？
+
+看右侧两根橙色柱子。模拟表里今年 10 月到 11 月库存从 543 升到 560 万吨，去年同期却从 538 降到 500。同比的分母也在变。
+
+![由 Dashboard Graph MCP 本地工具导出的总库存与同比双轴图，模拟数据](samples/steel-inventory-yoy.png)
+
+[下载 36 个月的模拟 Excel](https://jeffliu05042.github.io/research-chart-lab/samples/steel-inventory-demo.xlsx) · [下载高清 PNG](https://jeffliu05042.github.io/research-chart-lab/samples/steel-inventory-yoy.png) · [看可复制的 AI 指令与原表复算](samples/prompt.md)
+
+| 我想做的事 | 从这里开始 |
+| --- | --- |
+| 让 AI 用两列月度数据计算同比、画 SVG 双轴图 | [免费本地 MCP](local-starter/README.md)，单个 Python 文件，无服务密钥 |
+| 直接读 Excel、做价差和季节性、一次选看最多 6 张候选图 | [完整 MCP](MCP.md)，需单独授权，远程服务会收到提交的文件 |
+| 在浏览器核对库存和期现基差 | [打开免费试算页](https://jeffliu05042.github.io/research-chart-lab/?src=github)，也可[下载 HTML](https://raw.githubusercontent.com/jeffliu05042/research-chart-lab/main/index.html) 离线试算 |
+| 每周复用指标和图库，保留研究笔记，把图放进 PPT | [留言约看本地研究工作台](https://github.com/jeffliu05042/research-chart-lab/issues/1)，工作台与完整服务的源码未在此发布 |
+
+**Excel charts for commodity research.** Compare inventory and spot–futures basis in a [free offline-capable worksheet](https://jeffliu05042.github.io/research-chart-lab/?src=github). The [local Python MCP tool](local-starter/README.md) turns monthly data into a year-over-year SVG without a service key. The chart above was rendered with the full MCP toolset on simulated data. [Ask for a sample with your column names](https://github.com/jeffliu05042/research-chart-lab/issues/1). Please omit private data.
+
+## 免费周表试算
 
 这是 Dashboard Graph 本地投研工作台的一个独立、免费练习工具。适合拿 Excel 跟踪库存和期现价格、每周要重画同一套图的人。浏览器打开即可，也可以把 `index.html` 保存到电脑，断网使用。
 
-## 先做一次复核
+### 先做一次复核
 
 1. 看第一周笔记，想想库存继续下降时，基差会怎么变。
 2. 点「换入第二周」。对比两个周五，模拟库存从 410 降至 398 万吨，基差从 80 缩至 25 元/吨。点周三，可以同时核对两张图的读数。
@@ -12,7 +33,7 @@
 
 ![模拟周表、库存与基差联动](example.png)
 
-## 换成自己的数字
+### 换成自己的数字
 
 从 Excel 选中连续两周的 10 行数据，每周从周一排到周五。依次放入库存（万吨）、现货价、期货价（元/吨）三列，不含日期、表头和千分位。每个输入允许 0 至 99999.99，最多两位小数。使用同一现货口径和合约，遇到节假日或换月请先检查可比性。不要把缺失价格当成零。
 
@@ -20,7 +41,7 @@
 
 ## 关于这个练习
 
-页面使用虚构行情，只演示两周表格对比，不提供行情、交易信号或投资建议。完整的 Dashboard Graph 工作台另支持 Excel 数据导入、指标配方、保存图库及关联研究笔记。本仓库包含独立练习页和可选的匿名统计程序，使用它无需工作台账号。
+页面使用虚构行情，只演示两周表格对比，不提供行情、交易信号或投资建议。完整的 Dashboard Graph 工作台另支持 Excel 数据导入、指标配方、保存图库及关联研究笔记。使用周表试算页无需工作台账号。
 
 如果你要维护同类周报，可以在[这里](https://github.com/jeffliu05042/research-chart-lab/issues/1)留下一项最费时的步骤，或说明想看哪种本地演示。
 

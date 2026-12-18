@@ -3,9 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src https://huatudlc.online/chart-lab/v1/event; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: 'self'; connect-src https://huatudlc.online/chart-lab/v1/event; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light">
-<title>钢材库存与基差周报 · Dashboard Graph 本地投研工作台</title>
+<title>Excel 研究图表与 AI 画图 · Dashboard Graph | MCP Charts</title>
+<meta name="description" content="从 Excel 粘贴两周数据，联动查看库存与期现基差。免费下载月度同比双轴图案例、模拟 Excel 和本地 MCP 工具，了解 AI 画图、批量制图与研报排版。">
+<meta property="og:title" content="Dashboard Graph · 把 Excel 变成可复核的研究图表">
+<meta property="og:description" content="用同一份模拟表核对库存、基差和同比，再把画图任务交给 AI。提供本地 MCP 示例和练习表。">
+<meta property="og:image" content="https://jeffliu05042.github.io/research-chart-lab/samples/steel-inventory-yoy.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 *{box-sizing:border-box}
 :root{--ink:#172f35;--muted:#52686b;--mint:#e7f3ef;--pine:#006954;--copper:#b34a26;--rule:#d9e2df;--paper:#fff;--bg:#f3f5f3}
@@ -83,6 +88,31 @@ textarea,details,#local-tools{min-width:0}
 .cta a{flex-shrink:0} .cta strong{min-width:165px}
 @media(min-width:691px) and (max-width:1050px){#datawrap{grid-column:2;grid-row:1/5} .source{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
 @media(max-width:365px){.status{font-size:10px;padding:4px 5px}.brand{font-size:14px}.brand svg{width:22px}header{flex-wrap:wrap}.tabs button{padding:6px 8px}.tabs{justify-content:space-between}}
+.tools,.downloads,.readings{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.tools{border-top:1px solid var(--rule);padding:10px 0;gap:6px}
+.tools a,.downloads a,.how button{cursor:pointer;color:var(--pine);text-decoration:none;border-radius:8px;padding:8px 14px;font-size:14px;font-weight:650}
+.tools a[aria-current=page],.downloads a:first-child,.how button{background:var(--pine);color:#fff}
+.tools a:hover,.downloads a:hover,.how button:hover{text-decoration:underline}
+.tools .ask-tab{margin-left:auto;color:var(--copper);padding-right:0}
+.case-grid,.how{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,1.4fr);gap:22px;align-items:center}
+.case-grid{margin:12px 0 24px}
+.insight{padding:14px 0 8px}.insight h1{font-size:clamp(24px,2.58vw,38px);line-height:1.32;margin:10px 0 18px}
+.insight p,.how p{color:#395459;line-height:1.75}
+.readings{gap:35px;margin:20px 0;color:var(--muted);font-size:13px}
+.readings strong{font-size:30px;line-height:1.3;display:block;color:var(--pine)}
+.readings div+div strong{color:var(--copper)}
+.result-figure{background:white;border:1px solid var(--rule);padding:10px;margin:0;border-radius:14px}
+.result-figure img{display:block;width:100%;height:auto;border-radius:8px}
+.result-figure figcaption,.how p.fine,#copy-status{font-size:12px;color:var(--muted)}
+.result-figure figcaption{padding:0 12px 6px}
+.downloads a{border:1px solid #b3cec4}
+.how{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;margin-bottom:18px;gap:14px}
+.how section{padding:18px 22px;border:1px solid var(--rule);border-radius:12px;background:white}
+.how p{margin:9px 0;font-size:14px}.how b{color:var(--ink)}#copy-status{margin-left:10px}
+#ask{scroll-margin-top:18px;margin-top:14px}#ask a{color:#fff;background:var(--pine);border-color:var(--pine);margin:0}
+#ask p{flex:1}#ask strong{white-space:normal}#ask small{font-size:12px;color:#395459;display:block;margin-top:3px}
+@media(max-width:850px){.case-grid,.how{grid-template-columns:minmax(0,1fr);gap:13px}.case-grid{margin-top:0}.insight{padding:6px 0}.insight h1 br{display:none}.insight h1{font-size:25px}.readings{margin:14px 0}.tools a,.downloads a{font-size:13px;padding:7px 10px}#ask{display:block}#ask p{margin:8px 0}.tools .ask-tab{margin:0 0 0 auto;padding-right:0}}
+@media(max-width:535px){.tools .ask-tab{margin:0;padding:4px 0;width:100%}.tools{justify-content:flex-start;gap:4px}.insight h1 br{display:block}.how section{padding:16px}.readings{gap:26px}.downloads{gap:6px}.result-figure{padding:4px}}
 </style>
 </head>
 <body>
@@ -91,13 +121,45 @@ textarea,details,#local-tools{min-width:0}
 <div class="status">模拟数据<span> · 可离线体验</span></div>
 </header>
 <main>
+<nav class="tools" aria-label="试用与演示">
+  <a href="#weekly" id="weekly-tab">Excel 周表试算</a><a href="#ai" id="ai-tab">AI 画图与 MCP</a>
+  <a href="#ask" class="ask-tab">用我的列名看样图 ↓</a>
+</nav>
+<section id="case-study" hidden>
+  <div class="case-grid">
+    <div class="insight"><div class="eyebrow">Dashboard Graph　/　模拟月报</div>
+      <h1>库存只多了 17 万吨，<br>同比为什么跳到 12%？</h1>
+      <p>11 月库存从 543 升到 560。去年同一段时间，库存从 538 降到 500。两年之间的差距从 5 拉大到 60 万吨。</p>
+      <div class="readings"><div>10 月同比<strong>+0.9%</strong>543 ÷ 538 − 1</div><div>11 月同比<strong>+12.0%</strong>560 ÷ 500 − 1</div></div>
+      <div class="downloads"><a data-asset="steel-inventory-demo.xlsx" download>下载模拟 Excel ↓</a><a data-asset="steel-inventory-yoy.png" download>下载高清图 ↓</a></div>
+    </div>
+    <figure class="result-figure">
+      <a data-asset="steel-inventory-yoy.png" target="_blank" rel="noopener noreferrer" aria-label="放大查看双轴图"><img id="proof" width="2220" height="1220" alt="总库存折线与同比增速柱状图。11 月库存为 560 万吨，同比增加 12%。"></a>
+      <figcaption>36 个月的模拟库存，24 个可比月份。图由本地 Dashboard Graph MCP 直接生成。</figcaption>
+    </figure>
+  </div>
+  <div class="how">
+    <section><h2>把这句话交给 AI</h2>
+      <p id="prompt">读取模拟 Excel，按月把钢厂库存和社会库存相加，计算总库存同比。只保留有上年同期数据的月份。用左轴折线画总库存（万吨），右轴柱形画同比（%），导出 PNG。列出两年 10 月和 11 月的数据，解释变化。</p>
+      <button id="copy-prompt" type="button">复制指令</button><span id="copy-status" role="status"></span>
+      <p class="fine">完整流程需要能传递附件、已接入完整 MCP 的 AI 客户端。此页展示样例，不会上传你的文件。</p></section>
+    <section><h2>从一张图到每周的研究报告</h2>
+      <p><b>直接试用</b>　免费本地 MCP 接收月份和数值，算同比、生成 SVG 双轴图，无需服务密钥。</p>
+      <p><b>完整 MCP</b>　解析 Excel、按春节对齐季节性、分批生成候选图，每批最多 6 张。远程版需要单独授权，会接收你提供的文件。</p>
+      <p><b>本地工作台</b>　保存指标配方和图库，关联研究笔记，挑图编排 PPT，导出 PPTX 或 PDF。</p>
+      <div class="downloads"><a href="https://github.com/jeffliu05042/research-chart-lab/tree/main/local-starter" target="_blank" rel="noopener noreferrer">免费本地 MCP ↗</a><a href="https://github.com/jeffliu05042/research-chart-lab/blob/main/MCP.md" target="_blank" rel="noopener noreferrer">远程接入说明 ↗</a></div>
+    </section>
+  </div>
+</section>
+<div id="worksheet">
+
 <section class="row hero">
 <div><div class="eyebrow">钢材研究　/　螺纹钢周报</div>
 <h1>换一周数据，复核上周判断</h1>
 <p class="sub">切换下方两份模拟周表，看同一套公式和图库如何更新。点表格中的日期，可对照两张图。</p></div>
 <div class="tabs" role="group" aria-label="选择模拟周表"><button id="first" aria-pressed="true">第一周原表</button><button id="second" aria-pressed="false">换入第二周 →</button></div>
 </section>
-<details id="try"><summary>用自己的数字试算 · 从 Excel 粘贴 10 行 × 3 列</summary>
+<details id="try"><summary>粘贴 Excel 或改一个数字，更新两张图　·　10 行 × 3 列</summary>
 <p id="hint">按两周的周一至周五排列，前三列依次为库存（万吨）、现货价、期货价（元/吨），不含表头。请只用可公开或脱敏的数字，选中下面的样例再粘贴。计算在此页完成，刷新后清空。</p>
 <textarea id="paste" rows="10" spellcheck="false" autocomplete="off" aria-label="两周库存、现货价、期货价" aria-describedby="hint" maxlength="1500"></textarea>
 <div id="local-tools"><button id="apply">更新两张图</button><button id="reset-data">恢复模拟数据</button><span id="result" role="status"></span></div></details>
@@ -126,7 +188,8 @@ textarea,details,#local-tools{min-width:0}
 <div class="jumplinks"><button data-target="stock">↗ 核对库存图</button><button data-target="basis">↗ 核对基差图</button></div></div>
 <div class="check"><h2 id="review-title"></h2><p id="review"></p></div>
 </section>
-<section class="cta"><strong>你每周还要手动改哪张图？</strong><p>Dashboard Graph 本地工作台支持 Excel 导入、保存指标公式与研究图库、关联研究笔记。想进一步了解，可以在原渠道回复「库存」或「基差」，也可以在下方交流。请勿披露底稿或联系方式。</p><a href="https://github.com/jeffliu05042/research-chart-lab/issues/1" target="_blank" rel="noopener noreferrer">在 GitHub 留言或约演示 ↗</a></section>
+</div>
+<section class="cta" id="ask"><strong>想看你的表能画成什么样？</strong><p>留言写列名和想解决的问题就行。比如「日期、产量、销量，想看近三年春节前后」。我会用模拟数做示例。想试完整 MCP，可直接写「MCP + 使用的 AI 客户端」。<small>不必发原表、联系方式或密钥。GitHub 留言公开可见，需要登录。也可在看到这条分享的平台直接回复。</small></p><a href="https://github.com/jeffliu05042/research-chart-lab/issues/1" target="_blank" rel="noopener noreferrer">留言看样图 ↗</a></section>
 </main>
 <footer>Dashboard Graph 本地投研工作台 · 本页是独立的周表练习工具，默认行情、数据和笔记均为虚构。仅展示部分流程，不提供实盘行情或投资建议。无须登录，表内计算不上传数据。GitHub 留言公开可见。
 <div id="privacy" hidden>线上版统计来源渠道和使用步骤，用 30 天随机标识去重，统计记录最多保留 35 天。不发送表格、原始网址或联系方式。<button type="button" id="tracking"></button></div></footer>
@@ -272,6 +335,51 @@ function channelOf(url,referrer){
   return 'other';
  }catch{return 'direct'}
 }
+const liveBase='https://jeffliu05042.github.io/research-chart-lab/';
+const sourcePage=channelOf(location.href,document.referrer);
+const originalPosts={
+ x:['X','https://x.com/jeffl0504/status/2133463801207099810'],
+ zhihu:['知乎','https://www.zhihu.com/pin/2116916974240514713'],
+ xueqiu:['雪球','https://www.xueqiu.com/3159564493/421381673']
+};
+const post=originalPosts[sourcePage];
+if(post){
+ const reply=document.createElement('a');
+ reply.href=post[1];reply.textContent='回'+post[0]+'原帖留言 ↗';
+ reply.target='_blank';reply.rel='noopener noreferrer';
+ $('ask').append(reply);
+}
+function switchView(){
+ const ai=location.hash==='#ai';
+ if(!ai&&location.hash==='#ask')return;
+ $('case-study').hidden=!ai;
+ $('worksheet').hidden=ai;
+ $(ai?'weekly-tab':'ai-tab').removeAttribute('aria-current');
+ $(ai?'ai-tab':'weekly-tab').setAttribute('aria-current','page');
+ if(ai){
+  const base=liveBase+'samples/';
+  for(const link of document.querySelectorAll('[data-asset]'))link.href=base+link.dataset.asset;
+  if(location.origin===new URL(liveBase).origin){
+   if(!$('proof').hasAttribute('src'))$('proof').src=base+'steel-inventory-yoy.png';
+  }else{
+   const preview=$('proof');
+   if(preview){preview.parentElement.textContent='联网查看高清示例图 ↗'}
+  }
+ }
+ if(location.hash==='#weekly'||ai)window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',switchView);
+switchView();
+$('copy-prompt').onclick=async()=>{
+ try{
+  await navigator.clipboard.writeText($('prompt').textContent);
+  $('copy-status').textContent='已复制';
+ }catch{
+  const range=document.createRange();range.selectNodeContents($('prompt'));
+  const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+  $('copy-status').textContent='已选中，请手动复制';
+ }
+};
 function startCounters(){
  if(location.origin!=='https://jeffliu05042.github.io'||!['/research-chart-lab/','/research-chart-lab/index.html'].includes(location.pathname))return;
  const button=$('tracking'), key='chart-lab-v1',opt=key+'-off';
@@ -324,7 +432,7 @@ function startCounters(){
   }catch{track=()=>{};button.textContent='此页已停用统计'}
  };
  $('try').addEventListener('toggle',()=>{if($('try').open)track('opened')});
- document.querySelector('.cta a').addEventListener('click',()=>track('cta'));
+ for(const link of document.querySelectorAll('.cta a'))link.addEventListener('click',()=>track('cta'));
  function resume(){
   try{
    if(document.visibilityState!=='visible'||store.getItem(opt)==='1')return;

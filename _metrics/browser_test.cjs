@@ -79,7 +79,7 @@ async function run(browser,port){
   await ready(()=>seen.some(e=>e.action==='used'));
   assert.equal(seen.length,4);
   const opened=ctx.waitForEvent('page');
-  await page.click('.cta a');
+  await page.click('.cta a[href*="github.com"]');
   await (await opened).close();
   await ready(()=>seen.some(e=>e.action==='cta'));
   await page.reload();await ready(()=>seen.length>=6);
