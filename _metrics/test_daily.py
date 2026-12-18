@@ -3,6 +3,8 @@ from copy import deepcopy
 from io import StringIO
 from pathlib import Path
 import tempfile
+import json
+from subprocess import CompletedProcess
 import unittest
 from unittest.mock import patch
 from datetime import datetime, timedelta
@@ -57,6 +59,29 @@ class DailyReport(unittest.TestCase):
             self.assertIn('尚未启用统计', output.getvalue())
             self.assertIn('渠道去重合计 | 0 | 0 | 0 | 0 | 0 | —', output.getvalue())
             self.assertIn('有效试算率', self.dest.read_text())
+
+    def test_probe_and_private_config(self):
+        page = CompletedProcess([], 0, stdout=(daily.ENDPOINT + ' startCounters()').encode())
+        with patch('daily.subprocess.run', side_effect=[page, CompletedProcess([], 0, stdout=b'204'),
+                                                      CompletedProcess([], 0, stdout=b'{}')]) as run:
+            daily.probe()
+            payload = json.loads(run.call_args_list[1].kwargs['input'])
+            self.assertEqual(c.parse(json.dumps(payload).encode())[0], 'qa')
+            self.assertEqual(payload['action'], 'visit')
+            self.assertEqual(daily.fetch('lab', '/private/ssh_config', True), {})
+            cmd = run.call_args_list[-1].args[0]
+            self.assertEqual(cmd[:3], ['ssh', '-F', '/private/ssh_config'])
+            self.assertTrue(cmd[-1].endswith('sudo -n ' + daily.REPORT))
+        with patch('daily.subprocess.run', side_effect=[page, CompletedProcess([], 0, stdout=b'200')]):
+            with self.assertRaises(ValueError):
+                daily.probe()
+
+    def test_probe_never_creates_a_zero_on_failure(self):
+        self.cfg.write_text('{"enabled":true,"ssh_host":"counter","check_live":true}')
+        with patch('sys.argv', self.cli), patch('daily.probe'), patch('daily.fetch', return_value=self.report):
+            with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+                daily.main()
+            self.assertEqual(self.dest.read_text(), 'last good')
 
     def test_invalid(self):
         for alias in ['-v', 'example.invalid; test', 'user@foo', None]:

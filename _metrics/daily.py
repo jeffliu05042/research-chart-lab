@@ -5,23 +5,43 @@ import json
 import os
 from pathlib import Path
 import re
+import secrets
 import subprocess
 from tempfile import NamedTemporaryFile
 
-from collector import BJT, CHANNELS, FIELDS
+from collector import BJT, CHANNELS, FIELDS, ORIGIN, PATH
 from report_html import render, rate
 
-REMOTE = ('systemctl is-active --quiet chart-lab-metrics.service && '
-          '/usr/bin/python3 -B /opt/chart-lab-metrics/collector.py report '
+REPORT = ('/usr/bin/python3 -I -B /opt/chart-lab-metrics/collector.py report '
           '--db /var/lib/chart-lab-metrics/usage.sqlite3')
+ENDPOINT = 'https://huatudlc.online' + PATH
 
 
-def fetch(alias):
+def probe():
+    """One synthetic QA-only visit. Never send table contents or create a business visit."""
+    curl = ['curl', '--disable', '--silent', '--show-error', '--fail', '--max-time', '15',
+            '--proto', '=https']
+    page = subprocess.run([*curl, ORIGIN + '/research-chart-lab/?src=qa'], check=True,
+                          timeout=20, capture_output=True)
+    if ENDPOINT.encode() not in page.stdout or b'startCounters()' not in page.stdout:
+        raise ValueError('线上试算页未启用统计')
+    payload = json.dumps(dict(channel='qa', action='visit', id=secrets.token_hex(16))).encode()
+    result = subprocess.run([*curl, '-H', 'Content-Type: text/plain', '-H', 'Origin: ' + ORIGIN,
+                             '--data-binary', '@-', '--write-out', '%{http_code}', ENDPOINT],
+                            check=True, capture_output=True, input=payload, timeout=20)
+    if result.stdout != b'204':
+        raise ValueError('监测请求未被确认')
+
+
+def fetch(alias, ssh_config=None, sudo_report=False):
     if not isinstance(alias, str) or not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9.-]{0,127}', alias):
         raise ValueError('请核对统计服务的 SSH 别名')
+    config = ['-F', str(ssh_config)] if ssh_config else []
+    remote = 'systemctl is-active --quiet chart-lab-metrics.service && '
+    remote += ('sudo -n ' if sudo_report else '') + REPORT
     result = subprocess.run(
-        ['ssh', '-oBatchMode=yes', '-oStrictHostKeyChecking=yes', '-oConnectTimeout=10',
-         '-oClearAllForwardings=yes', '-T', alias, REMOTE],
+        ['ssh', *config, '-oBatchMode=yes', '-oStrictHostKeyChecking=yes', '-oConnectTimeout=10',
+         '-oClearAllForwardings=yes', '-T', alias, remote],
         check=True, capture_output=True, timeout=35)
     return json.loads(result.stdout)
 
@@ -100,7 +120,15 @@ def main():
             return
         if cfg['enabled'] is not True:
             raise ValueError('统计开关错误')
-        data = fetch(cfg['ssh_host'])
+        local = args.config.with_name('ssh_config') if cfg.get('local_ssh_config') is True else None
+        check = cfg.get('check_live') is True
+        if check:
+            probe()
+        data = fetch(cfg['ssh_host'], local, cfg.get('sudo_report') is True)
+        if check and data['qa_today']['visitors'] < 1:
+            raise ValueError('测试渠道未收到访问')
+        if check:
+            print('试算页、采集接口及测试渠道均已核验，以下合计已排除测试流量。')
         save(data, args.output, datetime.now(BJT))
         describe(data)
     except (ValueError, AttributeError, KeyError, TypeError, OSError, subprocess.SubprocessError) as exc:

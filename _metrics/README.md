@@ -28,6 +28,8 @@ python3 -B _metrics/report_html.py /path/to/private/report.json /path/to/private
 python3 -B _metrics/daily.py --config /path/to/private/connection.json --output /path/to/private/report.html
 ```
 
+本地连接可选三个布尔开关。设为真时，`local_ssh_config` 使用配置文件同目录下独立的 `ssh_config`，`sudo_report` 通过远端已有权限运行固定的只读汇总命令，`check_live` 用 curl 核验线上页面并发送一条专用 qa 访问，要求接口确认且日报能读到测试渠道。测试访问始终排除在业务计数之外。
+
 程序检查服务状态、报表时间和各时段数量，验证通过后原子更新本地 HTML。读取失败会保留旧报表，日报必须以生成时间为准。检查时服务可用不能证明整天都无中断。不要把报表、数据库、SSH 配置或任何私人数据放进公开仓库。
 
 ## 本地验证
