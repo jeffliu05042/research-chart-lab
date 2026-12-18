@@ -40,7 +40,8 @@ const source=path=>readFileSync(join(__dirname,'..',path));
    await page.click('#ai-tab');await page.locator('#case-study').waitFor();
    await page.click('.ask-tab');
    assert.ok(await page.isVisible('#case-study'));
-   assert.match(await page.locator('#ask a').last().getAttribute('href'),/zhihu.com\/pin\//);
+   assert.equal(await page.locator('#ask a').first().getAttribute('href'),'https://www.zhihu.com/pin/2117284113803695465');
+   assert.equal(await page.locator('#kit').getAttribute('href'),'https://github.com/jeffliu05042/research-chart-lab/releases/download/v1.2.1/Dashboard-Graph-Starter.zip');
    assert.deepEqual(problems,[]);
    assert.deepEqual(events,['visit','demo']);
    if(process.env.CASE_SCREENSHOT&&width===1280){
@@ -48,6 +49,25 @@ const source=path=>readFileSync(join(__dirname,'..',path));
     await page.screenshot({path:process.env.CASE_SCREENSHOT});
    }
    console.log('PASS chart, copy, worksheet, channel reply, '+width+'px');
+   if(width===390){
+    for(const [src,prefix,weekly,monthly] of [
+     ['zhihu','https://www.zhihu.com/pin/','2116916974240514713','2117284113803695465'],
+     ['x','https://x.com/jeffl0504/status/','2133463801207099810','2133830945396633783'],
+     ['xueqiu','https://www.xueqiu.com/3159564493/','421381673','421531433']
+    ]){
+     for(const ai of [true,false]){
+      await page.goto(base+'?src='+src+(ai?'#ai':''));
+      await page.click(ai?'#weekly-tab':'#ai-tab');
+      await page.click('.ask-tab');
+      assert.deepEqual(await page.locator('#ask a').evaluateAll(links=>links.map(link=>link.href)),
+       [prefix+(ai?monthly:weekly),'https://github.com/jeffliu05042/research-chart-lab/issues/1']);
+     }
+    }
+    await page.goto(base+'?src=github#ai');
+    assert.equal(await page.locator('#ask a').count(),1);
+    assert.deepEqual(problems,[]);
+    console.log('PASS 6 discussion paths and GitHub fallback');
+   }
    await context.close();
   }
  }finally{await browser.close()}
