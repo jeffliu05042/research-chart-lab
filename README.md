@@ -1,6 +1,6 @@
 # Dashboard Graph · Excel 研究图表与 AI 画图
 
-[看 AI 画图案例](https://jeffliu05042.github.io/research-chart-lab/?src=github#ai) · [试算两周库存和基差](https://jeffliu05042.github.io/research-chart-lab/?src=github) · [免费本地 MCP](local-starter/README.md) · [完整 MCP 接入](MCP.md)
+[下载体验包 ZIP](https://github.com/jeffliu05042/research-chart-lab/releases/download/v1.2.1/Dashboard-Graph-Starter.zip) · [看 AI 画图案例](https://jeffliu05042.github.io/research-chart-lab/?src=github#ai) · [试算两周库存和基差](https://jeffliu05042.github.io/research-chart-lab/?src=github) · [免费本地 MCP](local-starter/README.md) · [完整 MCP 接入](MCP.md)
 
 **每次更新 Excel，你都要重新画哪张图？** [留两个列名和想看的图](https://github.com/jeffliu05042/research-chart-lab/issues/1)，比如“产量、销量，按春节对齐最近三年”。我用模拟数演示，不需要你的文件。
 
@@ -41,7 +41,9 @@
 
 ## 关于这个练习
 
-页面使用虚构行情，只演示两周表格对比，不提供行情、交易信号或投资建议。完整的 Dashboard Graph 工作台另支持 Excel 数据导入、指标配方、保存图库及关联研究笔记。使用周表试算页无需工作台账号。
+周表和月报均使用模拟数据，不提供行情、交易信号或投资建议。完整的 Dashboard Graph 工作台另支持 Excel 数据导入、指标配方、保存图库及关联研究笔记。使用周表试算页无需工作台账号。
+
+解压体验包后，打开 `index.html` 即可离线试算周表。模拟 Excel、月报高清图在 `samples` 内，使用本地 MCP 时再看 `local-starter` 的说明。
 
 如果你要维护同类周报，可以在[这里](https://github.com/jeffliu05042/research-chart-lab/issues/1)留下一项最费时的步骤，或说明想看哪种本地演示。
 
@@ -52,6 +54,12 @@
 只有改动过数字且两张图都成功更新，才算一次有效试算。切换样例、原样提交和打开输入区单独统计。详见[统计口径和验证方法](_metrics/README.md)。
 
 ## 更新日志（Changelog）
+
+### v1.2.1 · 2026-12-18 · [#4](https://github.com/jeffliu05042/research-chart-lab/pull/4)
+
+- `index.html` 按进入页面时的周表或月报链接返回 X、知乎或雪球对应的原帖，切换示例后仍可回原处提问。
+- [离线体验包](https://github.com/jeffliu05042/research-chart-lab/releases/download/v1.2.1/Dashboard-Graph-Starter.zip)包含周表、月报模拟数据、高清图与本地 MCP。使用免费周表无需安装 Python。
+- `_metrics/case_test.cjs` 核对六个原帖地址、GitHub 留言入口和下载地址。另运行 `_metrics/browser_test.cjs` 和 `_metrics/offline_test.cjs`。
 
 ### v1.2.0 · 2026-12-18 · [#3](https://github.com/jeffliu05042/research-chart-lab/pull/3)
 
