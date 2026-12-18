@@ -55,6 +55,12 @@
 
 ## 更新日志（Changelog）
 
+### v1.2.1 · 2026-12-18 · [#4](https://github.com/jeffliu05042/research-chart-lab/pull/4)
+
+- `index.html` 按进入页面时的周表或月报链接返回 X、知乎或雪球对应的原帖，切换示例后仍可回原处提问。
+- [离线体验包](https://github.com/jeffliu05042/research-chart-lab/releases/download/v1.2.1/Dashboard-Graph-Starter.zip)包含周表、月报模拟数据、高清图与本地 MCP。使用免费周表无需安装 Python。
+- `_metrics/case_test.cjs` 核对六个原帖地址、GitHub 留言入口和下载地址。另运行 `_metrics/browser_test.cjs` 和 `_metrics/offline_test.cjs`。
+
 ### v1.2.0 · 2026-12-18 · [#3](https://github.com/jeffliu05042/research-chart-lab/pull/3)
 
 - `index.html#ai` 可查看模拟 Excel 与 MCP 生成的高清图、复制指令、回原渠道提问。周表试算仍可离线使用。
