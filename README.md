@@ -53,6 +53,12 @@
 
 ## 更新日志（Changelog）
 
+### v1.2.0 · 2026-12-18 · [#3](https://github.com/jeffliu05042/research-chart-lab/pull/3)
+
+- `index.html#ai` 可查看模拟 Excel 与 MCP 生成的高清图、复制指令、回原渠道提问。周表试算仍可离线使用。
+- `local-starter/chart_mcp.py` 提供免费的本地月度同比制图工具。[接入说明](MCP.md)区分本地示例与需授权的完整服务。
+- 验证使用 `local-starter/test_chart_mcp.py`、`_metrics/case_test.cjs`、`_metrics/browser_test.cjs` 和 `_metrics/offline_test.cjs`。
+
 ### v1.1.0 · 2026-12-18 · [#2](https://github.com/jeffliu05042/research-chart-lab/pull/2)
 
 - `index.html` 新增可关闭的渠道、样例及有效试算统计，修正空列校验。离线文件不联网。
