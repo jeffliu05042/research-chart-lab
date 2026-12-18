@@ -29,3 +29,11 @@
 下载的单文件离线使用时不会发送统计请求。线上版只向统计服务发送随机标识、渠道代号和操作类型，不发送表格、输入值或来源网址。可以用页脚开关关闭，也尊重浏览器的 Do Not Track 和 Global Privacy Control 隐私设置。随机标识 30 天后更换，统计记录最多保留 35 天。
 
 只有改动过数字且两张图都成功更新，才算一次有效试算。切换样例、原样提交和打开输入区单独统计。详见[统计口径和验证方法](_metrics/README.md)。
+
+## 更新日志（Changelog）
+
+### v1.1.0 · 2026-12-18 · [#2](https://github.com/jeffliu05042/research-chart-lab/pull/2)
+
+- `index.html` 新增可关闭的渠道、样例及有效试算统计，修正空列校验。离线文件不联网。
+- `_metrics/collector.py` 汇总匿名操作，`_metrics/daily.py` 核对采集状态并生成本地日报。测试渠道不纳入正式统计。
+- 验证覆盖 `_metrics/test_*.py`、`_metrics/browser_test.cjs` 和 `_metrics/offline_test.cjs`。运行方法见[统计说明](_metrics/README.md)。
