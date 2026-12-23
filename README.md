@@ -1,6 +1,6 @@
 # Dashboard Graph · Excel 研究图表与 AI 画图
 
-[下载体验包 ZIP](https://github.com/jeffliu05042/research-chart-lab/releases/download/v1.2.1/Dashboard-Graph-Starter.zip) · [看 AI 画图案例](https://jeffliu05042.github.io/research-chart-lab/?src=github#ai) · [试算两周库存和基差](https://jeffliu05042.github.io/research-chart-lab/?src=github) · [免费本地 MCP](local-starter/README.md) · [完整 MCP 接入](MCP.md)
+[改一个数，试画库存和基差图](https://jeffliu05042.github.io/research-chart-lab/?src=github) · [看 AI 画图案例](https://jeffliu05042.github.io/research-chart-lab/?src=github#ai) · [免费本地 MCP](local-starter/README.md) · [完整 MCP 接入](MCP.md) · [下载 v1.2.1 体验包](https://github.com/jeffliu05042/research-chart-lab/releases/download/v1.2.1/Dashboard-Graph-Starter.zip)
 
 **每次更新 Excel，你都要重新画哪张图？** [留两个列名和想看的图](https://github.com/jeffliu05042/research-chart-lab/issues/1)，比如“产量、销量，按春节对齐最近三年”。我用模拟数演示，不需要你的文件。
 
@@ -25,11 +25,11 @@
 
 这是 Dashboard Graph 本地投研工作台的一个独立、免费练习工具。适合拿 Excel 跟踪库存和期现价格、每周要重画同一套图的人。浏览器打开即可，也可以把 `index.html` 保存到电脑，断网使用。
 
-### 先做一次复核
+### 试着把周五现货价调低 50 元
 
-1. 看第一周笔记，想想库存继续下降时，基差会怎么变。
-2. 点「换入第二周」。对比两个周五，模拟库存从 410 降至 398 万吨，基差从 80 缩至 25 元/吨。点周三，可以同时核对两张图的读数。
-3. 现货下跌 20 元/吨，期货上涨 35 元/吨，按「现货价 − 期货价」计算，基差变化为 −55 元/吨。
+1. [打开试算页](https://jeffliu05042.github.io/research-chart-lab/?src=github)，点第一周的「现货价」，把 3440 改成 3390，按回车或点「更新两张图」。无需登录或准备文件。
+2. 周五期货价仍为 3360 元/吨，基差从 80 变为 30 元/吨。与周一的 40 元/吨相比，基差收窄了 10 元/吨。库存读数保持不变。
+3. 点「重置」恢复两周模拟值，再点「换入第二周」。两个周五的库存从 410 降至 398 万吨，基差从 80 缩至 25 元/吨。点周三可以同时核对两张图。
 
 ![模拟周表、库存与基差联动](example.png)
 
@@ -37,13 +37,13 @@
 
 从 Excel 选中连续两周的 10 行数据，每周从周一排到周五。依次放入库存（万吨）、现货价、期货价（元/吨）三列，不含日期、表头和千分位。每个输入允许 0 至 99999.99，最多两位小数。使用同一现货口径和合约，遇到节假日或换月请先检查可比性。不要把缺失价格当成零。
 
-展开页面中的「用自己的数字试算」，选中样例并粘贴，点「更新两张图」。本页只做本地计算，不保存输入。请使用脱敏数字，在公开讨论区不要提交原表、敏感信息或联系方式。
+展开「从 Excel 粘贴两周数据」，选中原有内容再粘贴，点「更新两张图」。收起粘贴区后，可以单独改任一周的周五数据，其余日期保留。整表更新会替换两周的内容。计算在本页完成，刷新后清空。请使用脱敏数字，在公开讨论区不要提交原表、敏感信息或联系方式。
 
 ## 关于这个练习
 
 周表和月报均使用模拟数据，不提供行情、交易信号或投资建议。完整的 Dashboard Graph 工作台另支持 Excel 数据导入、指标配方、保存图库及关联研究笔记。使用周表试算页无需工作台账号。
 
-解压体验包后，打开 `index.html` 即可离线试算周表。模拟 Excel、月报高清图在 `samples` 内，使用本地 MCP 时再看 `local-starter` 的说明。
+需要新版快捷试算时，下载当前主分支的 [index.html](https://raw.githubusercontent.com/jeffliu05042/research-chart-lab/main/index.html) 即可离线使用。v1.2.1 体验包保留原版周表粘贴功能，模拟 Excel、月报高清图在 `samples` 内，本地 MCP 说明在 `local-starter` 内。
 
 如果你要维护同类周报，可以在[这里](https://github.com/jeffliu05042/research-chart-lab/issues/1)留下一项最费时的步骤，或说明想看哪种本地演示。
 
@@ -51,9 +51,15 @@
 
 下载的单文件离线使用时不会发送统计请求。线上版只向统计服务发送随机标识、渠道代号和操作类型，不发送表格、输入值或来源网址。可以用页脚开关关闭，也尊重浏览器的 Do Not Track 和 Global Privacy Control 隐私设置。随机标识 30 天后更换，统计记录最多保留 35 天。
 
-只有改动过数字且两张图都成功更新，才算一次有效试算。切换样例、原样提交和打开输入区单独统计。详见[统计口径和验证方法](_metrics/README.md)。
+只有提交了至少一个与样例不同的数字且两张图都成功更新，才算有效试算。快捷试算无需展开整表。访客包含只看 AI 月报的人。详见[统计口径和验证方法](_metrics/README.md)。
 
 ## 更新日志（Changelog）
+
+### v1.3.0 · 2026-12-23 · [#5](https://github.com/jeffliu05042/research-chart-lab/pull/5)
+
+- 在线周表和新版单文件支持直接修改当前周五的数据。手机优先显示对应图表，原有两周 Excel 导入仍可用。
+- AI 案例新增周表试算入口，试算结果旁提供按列名申请样图的说明。
+- 日报区分展开整表与成功试算。快捷试算和整表试算沿用同一有效标准，输入值只留在浏览器内。
 
 ### v1.2.1 · 2026-12-18 · [#4](https://github.com/jeffliu05042/research-chart-lab/pull/4)
 

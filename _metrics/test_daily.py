@@ -32,6 +32,8 @@ class DailyReport(unittest.TestCase):
         html = self.dest.read_text()
         self.assertIn('该时段尚未启用统计', html)
         self.assertIn('本时段未记录到访客', html)
+        self.assertIn('展开整表', html)
+        self.assertIn('快捷试算无需展开整表', html)
         self.assertNotIn('qa_today', html)
         self.assertNotIn('<script', html)
 
