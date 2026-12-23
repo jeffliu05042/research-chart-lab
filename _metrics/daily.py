@@ -92,7 +92,7 @@ def save(data, path, now):
 
 def describe(data):
     print('北京时间', data['generated_at'], '统计起点', data['started_at'])
-    print('渠道 | 访客 | 样例 | 展开 | 有效试算 | 留言入口点击 | 有效试算率')
+    print('渠道 | 访客 | 样例 | 展开整表 | 有效试算 | 留言入口点击 | 有效试算率')
     for index in (1, 0, 2, 3):
         p = data['periods'][index]
         print(p['label'], p['start'], '至', p['end'])

@@ -61,6 +61,9 @@ async function check(browser, width) {
     await page.goto(source);
     const text = sel => page.locator(sel).innerText();
     const kpis = () => page.locator('.kpi b').allInnerTexts();
+    // Validation feedback now shares the grid with the charts. Snapshot all outputs separately.
+    const outputs = () => page.locator('#stock, #basis, .summary, .source, .notes')
+      .evaluateAll(nodes => nodes.map(node => node.outerHTML));
     const submit = async input => {
       await page.locator('#paste').fill(input);
       await page.locator('#apply').click();
@@ -123,10 +126,11 @@ async function check(browser, width) {
         '100000\t2\t3', '1\t=7+1\t3'].map(bad => original.replace(/^[^\n]+/, bad)),
     ];
     for (const input of malformed) {
-      const before = await page.locator('.layout').innerHTML();
+      const before = await outputs();
+      assert.equal(before.length, 5);
       await submit(input);
       assert.match(await text('#result'), /需要|请|有误|不合法|格式/);
-      assert.equal((await page.locator('.layout').innerHTML()) === before, true,
+      assert.deepEqual(await outputs(), before,
         'invalid input changed the previous charts');
     }
     const oneChange = original.replace(/^422\t/, '422.01\t');
@@ -155,6 +159,16 @@ async function check(browser, width) {
     assert.deepEqual(await kpis(), ['0', '0']);
     await layout('flat');
     await submit(synthetic);
+    await privateCheck();
+    await page.click('#try summary');
+    assert.equal(await page.inputValue('#q-spot'), '9760.12');
+    await page.fill('#q-spot', '9850');
+    await page.press('#q-spot', 'Enter');
+    assert.deepEqual(await kpis(), ['219.25', '29.55']);
+    const rows = numericRows(await page.inputValue('#paste'));
+    const expected = numericRows(synthetic);
+    expected[9][1] = 9850;
+    assert.deepEqual(rows, expected);
     await privateCheck();
     await page.reload();
     assert.equal(await page.locator('#paste').inputValue(), original);

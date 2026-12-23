@@ -8,7 +8,7 @@ import sys
 from html import escape
 from pathlib import Path
 
-FIELDS = (("visitors", "访客"), ("demo", "体验样例"), ("opened", "展开试算"),
+FIELDS = (("visitors", "访客"), ("demo", "体验样例"), ("opened", "展开整表"),
           ("used", "成功试算"), ("cta", "点击留言入口"))
 STYLE = """
 :root{color-scheme:light;--ink:#153f39;--muted:#4c6661;--paper:#f8f6ee;--copper:#98481f;--line:#d6dfd8}
@@ -107,7 +107,7 @@ def period(data: dict, label: str, index: int) -> str:
     source = data.get("channels")
     rows = [row for row in source if isinstance(row, dict)] if isinstance(source, list) else []
     visits = number(total, "visitors")
-    details = ["切换第二周或提交原样例", "查看试算区", "使用非默认数值", "不代表已留言或预约"]
+    details = ["切换第二周或提交原样例", "打开 Excel 粘贴区", "自填数值并成功更新两图", "不代表已留言或预约"]
     blocks = [f'<section id="p{index}" aria-labelledby="l{index}"><div class="line"><h2>{label}</h2><time>{dates}</time></div>']
     if data.get("coverage") == "untracked":
         return "".join(blocks) + '<p class="empty">该时段尚未启用统计，无法回溯访客数。</p></section>'
@@ -158,7 +158,7 @@ input:focus-visible+label{{outline:3px solid #b46433;outline-offset:3px}}
 <div class="periods" role="group" aria-label="统计时段">{''.join(buttons)}{''.join(panels)}</div>
 <footer><p>统计单位为去重浏览器。跨设备、清除存储或更换浏览器可能重复计数。关闭统计、离线或被拦截的使用无法统计。</p>
 <p>渠道优先按推广链接标记，其次按可识别的来路归类。未提供来源的访问归入“直接或未知”。</p>
-<p>仅成功完成非默认数值的试算才计为有效试算。留言入口只统计点击，无法据此确认预约或成交。</p></footer>
+<p>访客包含周表和 AI 月报。快捷试算无需展开整表。两种输入方式均须改动样例数值并成功更新两图才计入有效试算。留言点击无法确认预约或成交。</p></footer>
 </main></body></html>"""
 
 
